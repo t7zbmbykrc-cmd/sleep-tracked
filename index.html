@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Sleep">
+<meta name="theme-color" content="#101014">
+<title>Sleep</title>
+<link rel="apple-touch-icon" id="icon">
+<link rel="manifest" href='data:application/manifest+json,{"name":"Sleep","short_name":"Sleep","display":"standalone","background_color":"%23101014","theme_color":"%23101014"}'>
+<style>
+:root{--bg:#101014;--panel:#17171c;--fill:#1c1c22;--line:#222229;--text:#e7e7ec;--dim:#85858f;--ring:#3d3d46;color-scheme:dark}
+:root.light{--bg:#e9e9ed;--panel:#efeff2;--fill:#dedee3;--line:#d3d3d9;--text:#1b1b1f;--dim:#5c5c65;--ring:#b4b4bd;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(84px + env(safe-area-inset-bottom))}
+main{max-width:480px;margin:auto}
+section{display:none}
+section.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0}}
+.head{display:flex;align-items:center;height:56px;margin:12px 0 8px}
+h1{font-size:40px;font-weight:200;line-height:1;letter-spacing:.01em}
+.head span{margin-left:auto;font-size:14px;color:var(--dim);white-space:nowrap}
+h2{font-size:13px;font-weight:400;color:var(--dim);margin:28px 0 4px}
+small{display:block;font-size:12px;color:var(--dim)}
+button{font:inherit;background:none;border:0;color:var(--text);min-height:44px;min-width:44px;cursor:pointer}
+button:active{opacity:.5}
+button:disabled{opacity:.25}
+button:focus-visible,input:focus-visible{outline:2px solid #62B989}
+.head button,.pick button{font-size:22px;color:var(--dim);min-width:32px}
+.dur{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 14px;font-size:48px;font-weight:200;font-variant-numeric:tabular-nums}
+.dur i,.item i,.pick i{width:8px;height:8px;border-radius:50%;flex:none}
+label{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--line);color:var(--dim)}
+input{-webkit-appearance:none;appearance:none;font:inherit;font-size:16px;color:var(--text);background:var(--fill);border:0;border-radius:8px;width:150px;min-width:0;height:36px;padding:4px 8px;text-align:center}
+input::-webkit-date-and-time-value{text-align:center}
+.val{width:150px;height:36px;min-height:36px;background:var(--fill);border-radius:8px;font-size:16px}
+.val.open{color:#62B989}
+.wheels{position:relative;display:flex;justify-content:center;height:180px;border-bottom:1px solid var(--line);-webkit-user-select:none;user-select:none;animation:fade .2s ease}
+.wheels[hidden]{display:none}
+.wheels::before{content:"";position:absolute;left:0;right:0;top:72px;height:36px;border-radius:9px;background:var(--fill)}
+.col{position:relative;height:180px;padding:72px 0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none}
+.col::-webkit-scrollbar{display:none}
+.col div{height:36px;line-height:36px;text-align:center;white-space:nowrap;font-size:21px;font-variant-numeric:tabular-nums;scroll-snap-align:center}
+.wheels span{position:relative;align-self:center;width:48px;text-align:center;font-size:21px}
+.save{width:100%;margin-top:16px;background:var(--fill);border-radius:10px;font-weight:500}
+.item{display:flex;align-items:center;gap:10px;min-height:56px;border-bottom:1px solid var(--line)}
+.item div{flex:1;min-width:0}
+.item b{display:block;font-weight:500}
+.item button,#yact button{font-size:13px;color:var(--dim)}
+button.armed{color:#E53935!important}
+.year{background:var(--panel);border-radius:14px;margin:12px -10px 0;padding:0 10px 14px}
+.year .head{margin:0 0 4px}
+h1+button{margin-left:6px}
+#yg{touch-action:pan-y;cursor:pointer}
+#yg svg{display:block;width:100%;pointer-events:none}
+#yg text{fill:var(--dim);font-size:15px}
+.key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:10px;font-size:11px;color:var(--dim)}
+.key b{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.pick{display:flex;align-items:center;margin-top:16px;text-align:center}
+.pick>div{flex:1;min-width:0}
+.pick b{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:500}
+#yact{display:flex;justify-content:center;gap:16px}
+.list button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;border-bottom:1px solid var(--line);text-align:left}
+.list b{font-weight:400;font-size:13px;color:var(--dim)}
+.note{font-size:12px;color:var(--dim);margin-top:14px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding:4px 16px calc(4px + env(safe-area-inset-bottom))}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;font-size:10px;color:var(--dim)}
+nav button.on{color:var(--text)}
+nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+nav .dots{width:21px;height:21px;background:radial-gradient(circle,currentColor 2px,#0000 2.6px) 0 0/7px 7px}
+#msg{position:fixed;z-index:2;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 8px);background:var(--fill);border-radius:10px;padding:10px;text-align:center;font-size:13px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="msg" role="status" hidden></div>
+<main>
+<section id="log" class="on">
+<div class="head"><h1>Log</h1><span id="now"></span></div>
+<div class="dur"><i id="dot"></i><span id="dur"></span></div>
+<label>Woke up on<button class="val" data-pick="date"></button></label>
+<div class="wheels" id="w-date" hidden></div>
+<label>Bedtime<button class="val" data-pick="bed"></button></label>
+<div class="wheels" id="w-bed" hidden></div>
+<label>Wake-up<button class="val" data-pick="wake"></button></label>
+<div class="wheels" id="w-wake" hidden></div>
+<input type="hidden" id="date"><input type="hidden" id="bed" value="23:00"><input type="hidden" id="wake" value="07:00">
+<button class="save" id="save">Save entry</button>
+<h2>Recent nights</h2>
+<div id="recent"></div>
+</section>
+<section id="year">
+<div class="year">
+<div class="head"><h1 id="yn"></h1><button data-year="-1" aria-label="Previous year">‹</button><button data-year="1" aria-label="Next year">›</button><span id="ycount"></span></div>
+<div id="yg"></div>
+<div class="key" id="key"></div>
+</div>
+<div class="pick"><button data-nudge="-1" aria-label="Previous day">‹</button><div id="ytip" role="status"></div><button data-nudge="1" aria-label="Next day">›</button></div>
+<div id="yact"></div>
+</section>
+<section id="data">
+<div class="head"><h1>Settings</h1></div>
+<div class="list">
+<button id="theme">Dark mode<b></b></button>
+<button id="backup">Back up data<b>JSON</b></button>
+<button id="restore">Restore from backup<b>›</b></button>
+<button id="csv">Export spreadsheet<b>CSV</b></button>
+</div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<p class="note">Your entries are stored only on this device, so back them up now and then. To install on iPhone, open this page in Safari, tap Share, then Add to Home Screen.</p>
+</section>
+</main>
+<nav>
+<button data-tab="log" class="on"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>Log</button>
+<button data-tab="year"><span class="dots"></span>Year</button>
+<button data-tab="data"><svg viewBox="0 0 24 24"><path d="M4 8h9m5 0h2M4 16h2m5 0h9"/><circle cx="15.5" cy="8" r="2.5"/><circle cx="8.5" cy="16" r="2.5"/></svg>Settings</button>
+</nav>
+<script>
+const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s),KEY='sleeplog.v1',p=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+const day=s=>new Date(s+'T12:00'),today=()=>iso(new Date());
+const min=t=>+t.slice(0,2)*60+ +t.slice(3);
+const dur=e=>(min(e.w)-min(e.b)+1440)%1440;
+const hm=m=>{m=Math.round(m);return Math.floor(m/60)+'h '+p(m%60)+'m'};
+const clock=m=>new Date(2000,0,1,0,m).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const nice=s=>day(s).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
+const valid=(k,e)=>/^\d{4}-\d\d-\d\d$/.test(k)&&iso(day(k))===k&&!!e&&[e.b,e.w].every(t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t))&&e.b!==e.w;
+let D={},readable=true,last=today(),timer;
+try{const raw=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in raw)if(valid(k,raw[k]))D[k]=raw[k]}catch(e){readable=false}
+
+function say(t){const m=$('#msg');m.textContent=t;m.hidden=false;clearTimeout(timer);timer=setTimeout(()=>m.hidden=true,4000)}
+function store(){
+  try{if(!readable)throw 0;localStorage.setItem(KEY,JSON.stringify(D));return true}
+  catch(e){say('Not saved on this device. Open the hosted page in Safari.')}
+}
+function preview(){
+  const b=$('#bed').value,w=$('#wake').value,m=b&&w&&b!==w?dur({b,w}):0;
+  $('#dur').textContent=m?hm(m):'–';$('#dot').style.background=m?HUE[level(m)]:'transparent';
+  sync();
+}
+function fill(k){
+  const e=D[k];$('#date').value=k;
+  if(e){$('#bed').value=e.b;$('#wake').value=e.w}
+  $('#save').textContent=e?'Update entry':'Save entry';preview();
+}
+const row=k=>{const m=dur(D[k]);return `<div class="item"><i style="background:${HUE[level(m)]}"></i><div><b>${hm(m)}</b><small>${nice(k)}, ${clock(min(D[k].b))} – ${clock(min(D[k].w))}</small></div><button data-edit="${k}">Edit</button><button data-del="${k}">Delete</button></div>`};
+
+function render(){
+  drawYear();
+  $('#date').max=today();
+  $('#now').textContent=nice(today());
+  $('#recent').innerHTML=Object.keys(D).sort().reverse().slice(0,7).map(row).join('')||'<p class="note">No nights yet. Set your times above and save.</p>';
+}
+const HUE=['#E53935','#176B45','#258B59','#62B989','#E6B83F'];
+const level=m=>m<360?0:m<420?1:m<480?2:m<540?3:4;
+let yr=new Date().getFullYear(),picked=null,grid;
+$('#key').innerHTML='<span>Hours slept</span>'+['&lt;6h','6h','7h','8h','9h+'].map((t,i)=>`<span><b style="background:${HUE[i]}"></b>${t}</span>`).join('');
+function drawYear(){
+  const lead=(new Date(yr,0,1).getDay()+6)%7,days=[];  // weeks start Monday
+  for(const d=new Date(yr,0,1,12);d.getFullYear()===yr;d.setDate(d.getDate()+1))days.push(iso(d));
+  const width=Math.ceil((lead+days.length)/7)*10;grid={lead,days,width};
+  let svg='',nights=0;
+  days.forEach((k,i)=>{
+    const x=Math.floor((i+lead)/7)*10+5,y=(i+lead)%7*10+23,e=D[k];
+    if(k.endsWith('-01'))svg+=`<text x="${x-5}" y="11">${day(k).toLocaleDateString([],{month:'short'})}</text>`;
+    if(e)nights++;
+    svg+=`<circle data-d="${k}" cx="${x}" cy="${y}" ${e?`r="4" fill="${HUE[level(dur(e))]}"`:'r="3.3" fill="none" stroke="var(--ring)" stroke-width="1.3"'}/>`;
+    if(k===picked)svg+=`<circle cx="${x}" cy="${y}" r="6" fill="none" stroke="var(--text)" stroke-width="1.6"/>`;
+  });
+  $('#yg').innerHTML=`<svg viewBox="-2 0 ${width+4} 90" role="img" aria-label="${yr}: ${nights} nights logged">${svg}</svg>`;
+  $('#yn').textContent=yr;
+  $('#ycount').textContent=nights+(nights===1?' night':' nights');
+  $('[data-year="1"]').disabled=yr>=Math.max(new Date().getFullYear(),...Object.keys(D).map(k=>+k.slice(0,4)));
+  const e=D[picked];
+  $('#ytip').innerHTML=picked?`<b>${e?`<i style="background:${HUE[level(dur(e))]}"></i>${hm(dur(e))}`:'No sleep logged'}</b><small>${nice(picked)}, ${yr}</small>`:'<small>Tap or slide across the dots</small>';
+  $('#yact').innerHTML=picked&&picked<=today()?`<button data-edit="${picked}">${e?'Edit':'Add'}</button>`+(e?`<button data-del="${picked}">Delete</button>`:''):'';
+}
+// pick the day under the finger, since the dots are tiny
+function touchDay(ev){
+  const r=$('#yg svg').getBoundingClientRect();
+  const col=Math.floor(((ev.clientX-r.left)/r.width*(grid.width+4)-2)/10);
+  const line=Math.max(0,Math.min(6,Math.floor(((ev.clientY-r.top)/r.height*90-18)/10)));
+  picked=grid.days[Math.max(0,Math.min(grid.days.length-1,col*7+line-grid.lead))];
+  drawYear();
+}
+function go(id){all('section,nav button').forEach(el=>el.classList.toggle('on',el.id==id||el.dataset.tab==id));scrollTo(0,0);render()}
+function theme(light){
+  document.documentElement.classList.toggle('light',light);
+  $('#theme b').textContent=light?'Off':'On';
+  $('meta[name=theme-color]').content=light?'#e9e9ed':'#101014';
+}
+function download(f){
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+}
+// share sheet on iPhone (Save to Files), normal download elsewhere
+function send(name,type,text){
+  const f=new File([text],name,{type});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]}))
+    navigator.share({files:[f]}).catch(e=>{if(e.name!='AbortError')download(f)});
+  else download(f);
+}
+
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('button');if(!t)return;
+  const s=t.dataset;
+  if(s.tab)go(s.tab);
+  if(s.edit){fill(s.edit);go('log')}
+  if(s.del){
+    if(!s.arm){s.arm=1;t.textContent='Confirm';t.className='armed';setTimeout(render,3000);return}
+    delete D[s.del];const ok=store();fill($('#date').value);render();if(ok)say('Entry deleted');
+  }
+  if(s.year){yr+=+s.year;picked=null;drawYear()}
+  if(s.nudge){
+    const d=day(picked||(today().startsWith(yr)?today():yr+'-01-01'));
+    if(picked)d.setDate(d.getDate()+ +s.nudge);
+    if(d.getFullYear()===yr){picked=iso(d);drawYear()}
+  }
+  if(t.id=='save'){
+    const k=$('#date').value,e={b:$('#bed').value,w:$('#wake').value};
+    if(!valid(k,e)||k>today())return say('Choose a date up to today and two different times.');
+    D[k]=e;const ok=store();fill(k);render();if(ok)say('Entry saved');
+  }
+  if(t.id=='theme'){
+    const light=!document.documentElement.classList.contains('light');theme(light);
+    try{localStorage.setItem('sleeplog.theme',light?'light':'dark')}catch(e){}
+  }
+  if(t.id=='backup')send('sleep-backup-'+today()+'.json','application/json',JSON.stringify(D));
+  if(t.id=='csv')send('sleep-'+today()+'.csv','text/csv',['date,bedtime,wake,minutes',...Object.keys(D).sort().map(k=>[k,D[k].b,D[k].w,dur(D[k])])].join('\n'));
+  if(t.id=='restore')$('#file').click();
+});
+$('#file').onchange=async ev=>{
+  try{
+    const raw=JSON.parse(await ev.target.files[0].text());let n=0;
+    for(const k in raw)if(valid(k,raw[k])){D[k]={b:raw[k].b,w:raw[k].w};n++}
+    if(!n)throw 0;
+    if(store())say('Restored entries: '+n);
+    fill($('#date').value);render();
+  }catch(e){say('That file is not a sleep backup.')}
+  ev.target.value='';
+};
+$('#yg').addEventListener('pointerdown',touchDay);
+$('#yg').addEventListener('pointermove',e=>{if(e.buttons)touchDay(e)});
+// scroll-wheel pickers: they write into the hidden date, bed and wake fields
+const H=36,MONTHS=[...Array(12)].map((_,i)=>new Date(2000,i,1).toLocaleDateString([],{month:'long'}));
+let openId=null,pending=0,touching=false,draft,firstYear;
+function sync(){
+  const k=$('#date').value;
+  if(k)$('[data-pick=date]').textContent=day(k).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
+  for(const id of ['bed','wake']){const m=min($('#'+id).value);$(`[data-pick=${id}]`).textContent=`${Math.floor(m/60)%12||12}:${p(m%60)} ${m<720?'AM':'PM'}`}
+}
+const cols=()=>openId?[...all(`#w-${openId} .col`)]:[];
+const index=c=>{const i=Math.round(c.scrollTop/H);return c.mid?(i%c.len+c.len)%c.len:Math.max(0,Math.min(c.len-1,i))};
+function tilt(c){
+  const at=c.scrollTop/H,n=Math.round(at);
+  for(let j=n-4;j<=n+4;j++){const el=c.children[j];if(!el)continue;const d=j-at;el.style.transform=`rotateX(${-22*d}deg)`;el.style.opacity=Math.max(.2,1-.35*Math.abs(d))}
+}
+function addWheel(box,values,selected,width,name,loop){
+  const c=document.createElement('div'),copies=loop?(values.length>30?7:15):1;
+  c.className='col';c.tabIndex=0;c.setAttribute('aria-label',name);c.style.width=width+'px';
+  c.len=values.length;c.mid=(copies-1)/2*values.length;c.at=selected;
+  c.innerHTML=values.map(v=>`<div>${v}</div>`).join('').repeat(copies);
+  box.append(c);c.scrollTop=(c.mid+selected)*H;tilt(c);
+  c.addEventListener('scroll',()=>{tilt(c);clearTimeout(pending);pending=setTimeout(settle,130)},{passive:true});
+  c.onclick=e=>{const i=[...c.children].indexOf(e.target);if(i>=0)c.scrollTo({top:i*H,behavior:'smooth'})};
+}
+function commit(){
+  const c=cols();if(!c.length)return;
+  const now=c.map(index);
+  if(now.every((v,i)=>v===c[i].at))return;  // untouched wheels never change a saved time
+  c.forEach((w,i)=>w.at=now[i]);
+  if(openId!=='date'){
+    $('#'+openId).value=p((now[0]+1)%12+(openId==='bed'?12:0))+':'+p(now[1]);preview();return;
+  }
+  const y=firstYear+now[2],m=now[0]+1;
+  let k=`${y}-${p(m)}-${p(Math.min(now[1]+1,new Date(y,m,0).getDate()))}`;
+  if(k>today())k=today();
+  // like iOS, roll back from dates that don't exist or are in the future
+  [+k.slice(5,7)-1,+k.slice(8)-1,+k.slice(0,4)-firstYear].forEach((v,i)=>{
+    if(v===now[i])return;const w=c[i];w.at=v;
+    w.scrollTo({top:(Math.floor(Math.round(w.scrollTop/H)/w.len)*w.len+v)*H,behavior:'smooth'});
+  });
+  if(!D[k]){$('#bed').value=draft.b;$('#wake').value=draft.w}
+  fill(k);
+}
+function settle(){
+  pending=0;
+  // jump back to the middle copy so looping wheels never run out
+  if(!touching)cols().forEach(c=>{const home=c.mid+index(c);if(c.mid&&Math.abs(Math.round(c.scrollTop/H)-home)>=c.len){c.scrollTop=home*H;tilt(c)}});
+  commit();
+}
+function openPicker(id){
+  if(pending){clearTimeout(pending);pending=0;commit()}
+  const opening=id&&id!==openId;openId=null;
+  all('.wheels').forEach(w=>{w.hidden=true;w.innerHTML=''});all('.val').forEach(b=>b.classList.remove('open'));
+  if(!opening)return;
+  openId=id;const box=$('#w-'+id);box.hidden=false;$(`[data-pick=${id}]`).classList.add('open');
+  if(id==='date'){
+    const k=$('#date').value,year=+k.slice(0,4),now=new Date().getFullYear();
+    firstYear=Math.min(now-10,year,...Object.keys(D).map(x=>+x.slice(0,4)));
+    draft={b:$('#bed').value,w:$('#wake').value};
+    addWheel(box,MONTHS,+k.slice(5,7)-1,132,'Month',true);
+    addWheel(box,[...Array(31)].map((_,i)=>i+1),+k.slice(8)-1,56,'Day',true);
+    addWheel(box,[...Array(Math.max(now,year)-firstYear+1)].map((_,i)=>firstYear+i),year-firstYear,76,'Year');
+  }else{
+    const m=min($('#'+id).value);
+    addWheel(box,[...Array(12)].map((_,i)=>i+1),(Math.floor(m/60)+11)%12,64,'Hour',true);
+    addWheel(box,[...Array(60)].map((_,i)=>p(i)),m%60,64,'Minute',true);
+    box.insertAdjacentHTML('beforeend',`<span>${id==='bed'?'PM':'AM'}</span>`);
+  }
+}
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-pick]');
+  if(f)openPicker(f.dataset.pick);else if(e.target.closest('button'))openPicker(null);
+},true);
+for(const type of ['touchstart','touchend','touchcancel'])$('#log').addEventListener(type,e=>touching=e.touches.length>0,{passive:true});
+$('#bed').oninput=$('#wake').oninput=preview;
+$('#date').onchange=e=>{if(e.target.value)fill(e.target.value)};
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&today()!=last){last=today();yr=new Date().getFullYear();picked=null;fill(last);render()}
+});
+
+// home screen icon, drawn here so the app stays a single file
+const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');
+if(x){
+  const disc=(a,b,r,f)=>{x.fillStyle=f;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+  x.fillStyle='#101014';x.fillRect(0,0,180,180);disc(86,94,52,'#62B989');disc(112,74,44,'#101014');
+  $('#icon').href=c.toDataURL();
+}
+let saved;try{saved=localStorage.getItem('sleeplog.theme')}catch(e){}
+theme(saved=='light');fill(today());render();
+if(!readable)say('Saving is unavailable here. Open the hosted page in Safari.');
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+</script>
+</body>
+</html>
